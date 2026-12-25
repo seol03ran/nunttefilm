@@ -4,6 +4,8 @@
 
 **바로 써 보기: https://nunttefilm.web.app** (로그인 없음)
 
+**시연 영상: https://www.youtube.com/shorts/0jFgq-J47jA** (57초)
+
 ![영화 고르기, 내 속도 재기, 단수 세기, 내 목도리, 질문별로 보기 화면](docs/phone.jpg)
 
 ## 찾은 것
@@ -82,6 +84,8 @@ GENRANK_API_KEY=발급받은키 npm run week
 
 ## 만든 방법
 
-주제와 방향은 만든 사람이 정했고, 기획 검토·코드·문구·그림 작성에 Claude Code(Claude Opus)를 썼습니다. 글꼴은 Pretendard(SIL Open Font License 1.1, `src/fonts/LICENSE.txt`)입니다.
+주제와 방향은 만든 사람이 정했고, 기획 검토·코드·문구·그림 작성에 Claude Code(Claude Opus)를 썼습니다. 시연 영상은 Blender로 3D 장면을 만들고 실제 사이트를 녹화해 휴대폰 화면에 넣었습니다. 목소리는 Gemini TTS, 배경 음악은 Lyria로 만들었고, 영상 속 `내 목도리` 기록은 예시입니다.
+
+글꼴은 Pretendard(SIL Open Font License 1.1, `src/fonts/LICENSE.txt`)입니다.
 
 출처: [GenRank.com](https://www.genrank.com/ko-kr)
