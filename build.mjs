@@ -54,6 +54,7 @@ for (const q of open) for (const a of q.answers) {
   if (!has) { none++; noKorean.set(q.slug, [...(noKorean.get(q.slug) ?? []), a.ai]); }
 }
 const AIS = [...byAI].sort((a, b) => b[1][0] - a[1][0]);
+const least = ([, [no, , un]]) => `${un ? '최소 ' : ''}${no}`;
 const FACT = { q: open.length, total, none, pct: Math.floor((none / total) * 100) };
 
 const ogFiles = new Set(await readdir(at('og/')).catch(() => []));
@@ -105,7 +106,7 @@ const homePage = (c) => { const items = c ? c.films : list, first = items[0]; re
 <ol class="films" id="films">${items.map(row).join('')}</ol>
 <button type="button" class="ghost" id="more">더 보기</button>
 ${c ? `<section class="fact"><h2>이 목록이 나온 질문 <small>${c.qs.length}개</small></h2><ul class="qs">${c.qs.map((q) => `<li><a href="${BASE}q/${q.slug}/">${esc(q.text)}</a><span><a href="${gq(q.slug)}">GenRank.com에서 AI 답 보기</a></span></li>`).join('')}</ul></section>`
-    : `<section class="fact"><h2>AI 답 절반 가까이에는 한국어 영화가 없었어요</h2><p>나라를 정하지 않고 물은 영화 질문 ${FACT.q}개의 답 ${FACT.total}편 중 <b>최소 ${FACT.none}편(${FACT.pct}%)</b>에는 한국어 영화가 한 편도 없었어요. 가장 많이 빠진 곳은 ${esc(AIS[0][0])}(${FACT.q}편 중 ${AIS[0][1][0]}편), 가장 적은 곳은 ${esc(AIS.at(-1)[0])}(${AIS.at(-1)[1][0]}편)이에요.</p><a href="${BASE}q/">AI별로, 질문별로 보기</a></section>`}
+    : `<section class="fact"><h2>AI 답 절반 가까이에는 한국어 영화가 없었어요</h2><p>나라를 정하지 않고 물은 영화 질문 ${FACT.q}개의 답 ${FACT.total}편 중 <b>최소 ${FACT.none}편(${FACT.pct}%)</b>에는 한국어 영화가 한 편도 없었어요. 가장 많이 빠진 곳은 ${esc(AIS[0][0])}(${FACT.q}편 중 ${least(AIS[0])}편), 가장 적은 곳은 ${esc(AIS.at(-1)[0])}(${least(AIS.at(-1))}편)이에요.</p><a href="${BASE}q/">AI별로, 질문별로 보기</a></section>`}
 ${foot}
 </section>
 <section class="stage" aria-label="목도리 미리보기">
@@ -158,7 +159,7 @@ const qRow = (x) => `<li><a href="${BASE}q/${x.q.slug}/">${esc(x.q.text)}</a><sp
 await put('q/', { title: `질문별로 보기 | ${NAME}`, desc: `영화 질문 ${qs.length}개에서 자막 없이 볼 수 있는 추천작을 확인해요.`, body: `<article class="read"><h1>AI에게 물은 영화 질문 ${qs.length}개</h1><p class="big">나라를 정하지 않고 물으면 답 ${FACT.total}편 중 최소 ${FACT.none}편에 한국어 영화가 없었어요</p>
 <p><a href="${GC}">GenRank.com 영화 질문 모두 보기</a></p>
 <h2>AI별로 보면 <small>${WEEK}</small></h2><p class="note">나라를 정하지 않은 질문 ${FACT.q}개의 답이에요. 코 하나가 답 하나이고, 빨간 코는 한국어 영화가 있는 답이에요.</p>
-<ul class="qs ais">${AIS.map(([ai, [no, yes, un]]) => `<li><b>${esc(ai)}</b><span class="sts" aria-hidden="true">${'<i class="y"></i>'.repeat(yes)}${'<i class="u"></i>'.repeat(un)}${'<i></i>'.repeat(no)}</span><span>답 ${no + yes + un}편 중 ${un ? '최소 ' : ''}${no}편에 한국어 영화 없음${un ? ` · ${un}편은 확인하지 못함` : ''}</span></li>`).join('')}</ul>
+<ul class="qs ais">${AIS.map(([ai, [no, yes, un]]) => `<li><b>${esc(ai)}</b><span class="sts" aria-hidden="true">${'<i class="y"></i>'.repeat(yes)}${'<i class="u"></i>'.repeat(un)}${'<i></i>'.repeat(no)}</span><span>답 ${no + yes + un}편 중 ${least([ai, [no, yes, un]])}편에 한국어 영화 없음${un ? ` · ${un}편은 확인하지 못함` : ''}</span></li>`).join('')}</ul>
 <h2>나라를 정하지 않은 질문 <small>${open.length}개</small></h2><ul class="qs">${qs.filter((x) => !NATION.test(x.q.text)).sort((a, b) => (noKorean.get(b.q.slug)?.length ?? 0) - (noKorean.get(a.q.slug)?.length ?? 0)).map(qRow).join('')}</ul>
 <h2>나라를 정한 질문 <small>${qs.length - open.length}개</small></h2><p class="note">확인한 추천작 중 한국어 대사가 있는 영화의 수예요.</p><ul class="qs">${qs.filter((x) => NATION.test(x.q.text)).sort((a, b) => b.k - a.k).map(qRow).join('')}</ul>${foot}</article>` });
 await put('speed/', { title: `내 뜨개 속도 재기 | ${NAME}`, desc: '세 단만 떠 보면 영화 한 편에 목도리가 얼마나 자라는지 내 속도로 계산해요.', body: `<div class="step" id="speed"></div><noscript>속도를 재려면 자바스크립트를 켜 주세요.</noscript>`, cls: 'flow', js: 'speed.js' });
