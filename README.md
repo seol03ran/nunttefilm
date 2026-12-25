@@ -2,9 +2,9 @@
 
 뜨개질하면서 볼 영화를 고르는 웹사이트입니다. 손을 보느라 자막을 읽을 수 없으니 한국어 대사인 영화만 먼저 보여 주고, 내 뜨개 속도로 영화가 끝날 때까지 목도리가 몇 cm 자라는지 그려 줍니다.
 
-**바로 써 보기: https://nunttefilm.web.app** (로그인 없음)
+**바로 써 보기:** https://nunttefilm.web.app (로그인 없음)
 
-**시연 영상: https://www.youtube.com/shorts/0jFgq-J47jA** (57초)
+**시연 영상:** https://www.youtube.com/shorts/0jFgq-J47jA (57초)
 
 ![영화 고르기, 내 속도 재기, 단수 세기, 내 목도리, 질문별로 보기 화면](docs/phone.jpg)
 
