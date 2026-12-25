@@ -6,6 +6,10 @@ if (s.measured && $('[data-speed-note]')) $('[data-speed-note]').innerHTML = `�
 
 const cv = $('#scarf');
 if (cv) {
+  // 첫 화면 HTML에는 앞 12편, AI 답 그림, 나머지 영화 순서로 들어 있습니다. 여기서 목록을 하나로 잇고 그림을 '더 보기' 아래로 보냅니다
+  const rest = $('#rest'), ai = $('#ai');
+  if (rest) { $('#films').append(...rest.children); rest.remove(); $('#more').after(ai); }
+  $('.find a')?.addEventListener('click', (e) => { e.preventDefault(); ai.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); });
   const wide = matchMedia('(min-width:960px)'); const items = $$('.film'); const LIMIT = 12;
   const fixed = document.body.dataset.tag; // 분류 화면에는 그 분류의 영화만 들어 있습니다
   let cur, tag = fixed ?? '', mix = false, open = false;
@@ -44,8 +48,9 @@ if (cv) {
   if (s.now?.rows) {
     const t = items.find((x) => x.dataset.id === s.now.film), a = document.createElement('a');
     a.className = 'resume'; a.href = `${BASE}knit/?film=${encodeURIComponent(s.now.film)}`; a.innerHTML = '<span></span><b>이어서 뜨기</b>';
-    a.firstChild.textContent = `${t ? $('.t', t).textContent : '지난 영화'} ${s.now.rows}단까지 떴어요`; $('.lead').after(a);
+    a.firstChild.textContent = `${t ? $('.t', t).textContent : '지난 영화'} ${s.now.rows}단까지 떴어요`; ($('.find') ?? $('.lead')).after(a);
   }
-  filter(); onResize(() => paint(false)); wide.addEventListener('change', () => paint(false));
+  filter(); if (rest && location.hash === '#ai') ai.scrollIntoView(); // 주소에 #ai를 붙여 들어왔을 때
+  onResize(() => paint(false)); wide.addEventListener('change', () => paint(false));
   addEventListener('pageshow', (e) => { if (e.persisted) location.reload(); });
 }

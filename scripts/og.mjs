@@ -35,7 +35,7 @@ for (const x of list) {
   const film = x.cm !== undefined, kind = x.cms !== undefined; // 영화, 분류, 질문
   const say = film ? '보면서 뜨면 목도리가 약 ' : kind ? '자막 없이 볼 수 있는 영화 ' : '확인한 ' + x.all + '편 중 한국어 대사가 있는 영화는 ';
   g.fillText(say, 74, y); const w = g.measureText(say).width;
-  g.font = '700 42px Pretendard'; g.fillStyle = '#1f6fe5'; g.fillText(film ? x.cm + 'cm' : (kind ? x.n : x.k) + '편', 74 + w, y);
+  g.font = '700 42px Pretendard'; g.fillStyle = '#1b67d9'; g.fillText(film ? x.cm + 'cm' : (kind ? x.n : x.k) + '편', 74 + w, y);
   const segs = film ? [{ rows: x.cm * 2, cm: x.cm, color: colors[i++ % 4] }] : kind ? x.cms.map((m, j) => ({ rows: m * 2, cm: m, color: colors[j] })) : [{ rows: x.k * 8, cm: x.k * 4, color: '#d6473a' }, { rows: (x.all - x.k) * 8, cm: (x.all - x.k) * 4, color: '#a9b0ba' }].filter((z) => z.rows);
   drawScarf(s, segs, { ruler: false, minCm: film ? 60 : kind ? 100 : x.all * 4 }); g.drawImage(s, 0, 0, s.width, s.height, 34, 318, 1110, 230);
   g.font = '700 30px Pretendard'; g.fillStyle = '#191f28'; g.fillText('눈 떼도 되는 영화', 74, 588); g.font = '500 26px Pretendard'; g.fillStyle = '#5c6672'; g.textAlign = 'right'; g.fillText('출처: GenRank.com', 1126, 588); g.textAlign = 'left';
@@ -53,7 +53,7 @@ const server = createServer(async (req, res) => {
     if (path === '/done') { res.end(); return finish(); }
     if (path === '/fail') { console.error('그리는 중 오류:', String(Buffer.concat(parts))); res.end(); return finish(); }
     const name = decodeURIComponent(query); if (!/^[\w.-]+$/.test(name)) return res.writeHead(400).end();
-    await writeFile(join(name.startsWith('icon-') ? fileURLToPath(new URL('../src/', import.meta.url)) : out, name), Buffer.concat(parts)); n++; return res.end();
+    await writeFile(join(name.startsWith('icon-') ? fileURLToPath(new URL('../design/', import.meta.url)) : out, name), Buffer.concat(parts)); n++; return res.end();
   }
   try { if (path.includes('..')) throw 0; const b = await readFile(join(dist, path)); res.writeHead(200, { 'content-type': type[extname(path)] ?? 'application/octet-stream' }).end(b); } catch { res.writeHead(404).end(); }
 }).listen(0, '127.0.0.1');

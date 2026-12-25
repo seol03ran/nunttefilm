@@ -1,7 +1,9 @@
 // 추천에 나온 이름을 위키데이터와 한국어 위키백과에 대조해 data/films.json을 만듭니다.
 import { readFile, writeFile, readdir } from 'node:fs/promises';
 const at = (p) => new URL(`../${p}`, import.meta.url);
-const weekFile = (await readdir(at('data/weeks'))).filter((f) => f.endsWith('.json')).sort().at(-1);
+// 이번 주 답과 4주 기록을 모두 받은 주 가운데 가장 최근 것을 씁니다(받다가 끊긴 주는 건너뜁니다)
+const whole = new Set(await readdir(at('data/history')).catch(() => []));
+const weekFile = (await readdir(at('data/weeks'))).filter((f) => f.endsWith('.json') && (!whole.size || whole.has(f))).sort().at(-1);
 const W = JSON.parse(await readFile(at(`data/weeks/${weekFile}`)));
 const fix = JSON.parse(await readFile(at('data/overrides.json')));
 const UA = { 'User-Agent': 'knit-film-build/0.1 (contest project)' };
