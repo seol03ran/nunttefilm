@@ -38,18 +38,19 @@
 
 응답에는 언어와 상영 시간이 없어서 영화 이름을 위키데이터와 이어 원어와 상영 시간을 찾았습니다. 답변 원문은 저장소에 넣지 않고 이름만 남기며, 원문은 각 페이지의 GenRank.com 링크로 볼 수 있습니다.
 
-## 심사 항목별로 볼 화면과 코드
+## 화면과 코드
 
-| 항목 | 화면 | 코드 |
+| 하는 일 | 화면 | 코드 |
 |---|---|---|
-| 독창성 | 첫 화면: 영화를 누르면 상영 시간이 목도리 길이로 바뀝니다 | `src/core.js`의 `rowsFor`, `cmFor`, `drawScarf` |
-| 데이터 새 쓰임 | [질문별로 보기](https://nunttefilm.web.app/q/): AI별 비교와 질문별 편수. 위키데이터의 원어·상영 시간과 이었습니다 | `scripts/match.mjs`, `build.mjs`의 `FACT`, `byAI` |
-| 사용자와 문제 | 첫 화면 제목 한 줄. 다시 여는 때는 뜨던 단수 이어 뜨기, 쌓이는 [내 목도리](https://nunttefilm.web.app/scarf/), 주마다 바뀌는 [이번 주 처음](https://nunttefilm.web.app/c/new/) | `src/app.js`, `build.mjs`의 `H`(4주 기록) |
-| 핵심 기능 | 영화 고르기 → [속도 재기](https://nunttefilm.web.app/speed/) → 단수 세기 → 내 목도리로 이어집니다 | `src/speed.js`, `src/knit.js`, `src/scarf.js` |
-| 디자인 | 휴대폰은 큰 단추를 아래에 두었고, 넓은 화면은 목도리가 세로로 걸립니다. 어두운 화면도 따로 맞췄습니다 | `src/style.css` |
-| 검색 노출 | 자바스크립트 없이도 첫 HTML에 목록과 설명이 있습니다. 영화 171개, 질문 49개, 분류 9개마다 주소·제목·설명·공유 그림이 다릅니다 | `build.mjs`, `scripts/og.mjs` |
-| GenRank 연결 | 목록 바로 위, 영화·질문·분류 화면, 단수 세기 화면에 그 자료가 나온 GenRank.com 주소와 측정 주를 붙였습니다 | `scripts/check.mjs`가 빠진 화면을 찾습니다 |
-| 안정성 | 불러오는 중, 연결 실패, 고르지 않은 영화, 빈 분류, 저장이 막힌 브라우저를 각각 알립니다. 자료가 2주 지나면 첫 화면에 몇 주 전 자료인지 적습니다 | `src/knit.js`, `src/app.js`, `src/speed.js` |
+| 상영 시간을 목도리 길이로 바꾸기 | [첫 화면](https://nunttefilm.web.app)에서 영화를 누르면 목도리가 그만큼 자랍니다 | `src/core.js`의 `rowsFor`, `cmFor`, `drawScarf` |
+| 내 속도를 재고 단수 세기 | [속도 재기](https://nunttefilm.web.app/speed/) → 단수 세기 → [내 목도리](https://nunttefilm.web.app/scarf/)로 이어집니다. 닫았다 열어도 뜨던 단에서 이어집니다 | `src/speed.js`, `src/knit.js`, `src/scarf.js` |
+| 영화 이름에 원어와 상영 시간 잇기 | 목록의 연도와 상영 시간. 자료끼리 다르면 영화 화면에 적습니다 | `scripts/match.mjs`, `data/overrides.json` |
+| AI 답 비교하기 | [질문별로 보기](https://nunttefilm.web.app/q/)의 AI별 비교와 질문별 편수 | `build.mjs`의 `FACT`, `byAI` |
+| 새로 나온 영화 찾기 | [이번 주 처음](https://nunttefilm.web.app/c/new/): 지난 3주 답에 없던 영화 | `build.mjs`의 `H`(4주 기록) |
+| 화면 크기와 밝기 맞추기 | 휴대폰은 큰 단추를 아래에 두었고, 넓은 화면은 목도리가 세로로 걸립니다. 어두운 화면도 따로 맞췄습니다 | `src/style.css` |
+| 화면마다 주소 두기 | 자바스크립트 없이도 첫 HTML에 목록과 설명이 있습니다. 영화 171개, 질문 49개, 분류 9개마다 주소·제목·설명·공유 그림이 다릅니다 | `build.mjs`, `scripts/og.mjs` |
+| 출처와 측정 주 적기 | 목록 바로 위, 영화·질문·분류 화면, 단수 세기 화면에 그 자료가 나온 GenRank.com 주소를 붙였습니다 | `scripts/check.mjs`가 빠진 화면을 찾습니다 |
+| 안 될 때 알리기 | 불러오는 중, 연결 실패, 고르지 않은 영화, 빈 분류, 저장이 막힌 브라우저를 각각 알립니다. 자료가 2주 지나면 첫 화면에 몇 주 전 자료인지 적습니다 | `src/knit.js`, `src/app.js`, `src/speed.js` |
 
 ## 실행
 
