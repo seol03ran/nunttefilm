@@ -1,6 +1,7 @@
 // 질문마다 따로 열리는 화면(/q/<질문>/)과 AI별·질문별 비교(/q/)
 import { NAME, BASE, GC, gq, esc, clean, dur } from '../lib/text.mjs';
 import { F, W, WEEK, NATION, FACT, open, noKorean, idOf, inPick } from '../lib/data.mjs';
+import { yarn } from '../src/shared.js';
 import { foot } from './layout.mjs';
 import { swatch } from './swatch.mjs';
 
@@ -36,7 +37,8 @@ ${foot}</article>`;
 
 const all = W.questions.map(read);
 export const questionPages = all.map((x) => ({
-  path: `q/${x.q.slug}/`, og: `q-${x.q.slug}`, body: body(x), k: x.k, all: x.all, text: x.q.text,
+  path: `q/${x.q.slug}/`, og: `q-${x.q.slug}`, body: body(x),
+  share: { title: x.q.text, say: `확인한 ${x.all}편 중 한국어 대사가 있는 영화는 `, num: `${x.k}편`, span: x.all * 4, strips: [[x.k * 4, yarn(0)], [(x.all - x.k) * 4, '#a9b0ba']] },
   title: `${x.q.text} 한국어 대사 영화 ${x.k}편 | ${NAME}`,
   desc: `"${x.q.text}" AI 6곳의 답에서 확인한 영화 ${x.all}편 중 ${x.k}편이 한국어 대사 영화예요.${x.top ? ` ${x.top}.` : ''} ${WEEK} 측정.`,
 }));

@@ -1,7 +1,9 @@
-// 저장, 계산, 목도리 그리기
+// 저장, 목도리 그리기. 계산은 shared.js에 있고, 여기서는 저장해 둔 내 속도를 넣어 씁니다
+import { rowsFor as rows, cmFor as length } from './shared.js';
+export { esc } from './shared.js';
 export const BASE = document.body.dataset.base || '/';
 const KEY = 'knit.v1';
-const init = { sec: 90, gauge: 20, measured: false, color: '#d6473a', scarf: [], now: null };
+const init = { sec: 90, gauge: 20, measured: false, color: '#d6473a', scarf: [], now: null, plan: null };
 let mem = null;
 export function load() {
   if (mem) return mem;
@@ -9,16 +11,16 @@ export function load() {
   if (!(mem.sec >= 5 && mem.sec <= 1800)) mem.sec = init.sec;
   if (!(mem.gauge >= 4 && mem.gauge <= 80)) mem.gauge = init.gauge;
   if (!Array.isArray(mem.scarf)) mem.scarf = [];
+  if (!Array.isArray(mem.plan?.films) || !mem.plan.films[mem.plan.at]) mem.plan = null; // 이어 뜨는 묶음: { films: [[번호, 제목, 실 색]], at: 다음 순서 }
   return mem;
 }
 export function save(patch) {
   mem = { ...load(), ...patch };
   try { localStorage.setItem(KEY, JSON.stringify(mem)); return true; } catch { return false; }
 }
-export const rowsFor = (min, s = load()) => Math.max(1, Math.round((min * 60) / s.sec));
-export const cmFor = (rows, s = load()) => (rows / s.gauge) * 10;
+export const rowsFor = (min) => rows(min, load());
+export const cmFor = (n) => length(n, load());
 export const secText = (sec) => { const r = Math.round(sec); return `${r >= 60 ? Math.floor(r / 60) + '분 ' : ''}${r % 60 ? (r % 60) + '초' : ''}`.trim(); };
-export const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 let tt; export function toast(m) { const t = document.querySelector('.toast'); t.textContent = m; t.classList.add('show'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('show'), 2600); }
 export async function films() {
   const r = await fetch(`${BASE}films.json`); if (!r.ok) throw new Error(r.status); return r.json();
