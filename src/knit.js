@@ -11,7 +11,8 @@ try {
   else start(id, f, all);
 } catch { box.innerHTML = '<h1>영화 정보를 불러오지 못했어요</h1><p class="lead">인터넷 연결을 확인하고 다시 눌러 주세요.</p><div class="grow"></div><button type="button" class="btn">다시 불러오기</button>'; $('button').onclick = () => location.reload(); }
 
-function start(id, [title, min], all) {
+function start(id, [title, min, , slug], all) {
+  const src = document.querySelector('.foot a'); if (src && slug) { src.href = `https://www.genrank.com/ko-kr/e/${encodeURIComponent(slug)}`; src.textContent = `GenRank.com ${title}`; }
   const goal = rowsFor(min); const now = s.now?.film === id ? s.now : { film: id, rows: 0, t: [] };
   box.innerHTML = `<h1>${esc(title)}</h1><p class="lead">끝날 때까지 약 ${goal}단, ${Math.round(cmFor(goal))}cm를 떠요.</p>
   <div class="grow"><canvas id="c" role="img" aria-label="지금까지 뜬 목도리"></canvas><p class="num" aria-live="polite"><span id="n"></span><small> / ${goal}단</small></p><p class="center sub" id="len"></p></div>

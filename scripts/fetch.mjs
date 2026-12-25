@@ -1,7 +1,7 @@
-// GenRank.com API v2에서 영화 질문의 이번 주 답을 받아 data/weeks/<주>.json에 저장합니다.
+// GenRank.com API v2에서 영화 질문의 이번 주 답과 최근 4주 기록을 받아 data/에 저장합니다. 이미 받은 주는 다시 받지 않습니다.
 // 실행: GENRANK_API_KEY=... node scripts/fetch.mjs   (키는 이 컴퓨터에서만 쓰고 저장하지 않습니다)
-import { writeFile, access } from 'node:fs/promises';
-import { slim } from './slim.mjs';
+import { writeFile, access, mkdir } from 'node:fs/promises';
+import { slim, slimHistory } from './slim.mjs';
 
 const key = process.env.GENRANK_API_KEY;
 if (!key) { console.error('GENRANK_API_KEY가 없습니다.'); process.exit(1); }
@@ -23,15 +23,26 @@ async function get(path, need = 1) {
 
 const { runs } = await get('/runs?language=ko&weeks=4');
 const week = runs.find((r) => r.status === 'completed')?.week_start;
-const out = new URL(`../data/weeks/${week}.json`, import.meta.url);
-if (await access(out).then(() => true, () => false)) { console.log(`${week} 자료가 이미 있습니다.`); process.exit(0); }
+const have = (u) => access(u).then(() => true, () => false);
+const out = new URL(`../data/weeks/${week}.json`, import.meta.url), past = new URL(`../data/history/${week}.json`, import.meta.url);
+if (await have(out) && await have(past)) { console.log(`${week} 자료가 이미 있습니다.`); process.exit(0); }
 
 const { questions } = await get('/categories/content-film/questions?language=ko&limit=200', 10);
 const slugs = questions.filter((q) => q.status === 'active' && !q.region_id).map((q) => q.slug);
-const results = [];
-for (let i = 0; i < slugs.length; i += 10) {
-  const d = await get(`/questions/results?language=ko&slugs=${slugs.slice(i, i + 10).map(encodeURIComponent).join(',')}`, 10);
-  results.push(...d.results);
+if (!await have(out)) {
+  const results = [];
+  for (let i = 0; i < slugs.length; i += 10) {
+    const d = await get(`/questions/results?language=ko&slugs=${slugs.slice(i, i + 10).map(encodeURIComponent).join(',')}`, 10);
+    results.push(...d.results);
+  }
+  await writeFile(out, JSON.stringify(slim(results)));
+  console.log(`${week} 질문 ${results.length}개 저장`);
 }
-await writeFile(out, JSON.stringify(slim(results)));
-console.log(`${week} 질문 ${results.length}개 저장`);
+// 질문마다 최근 4주 동안 어느 AI가 어떤 이름을 몇 주나 댔는지(cells_4w). '이번 주 새로 나온 영화'를 고를 때 씁니다.
+if (!await have(past)) {
+  const list = [];
+  for (const slug of slugs) list.push(slimHistory(await get(`/questions/${encodeURIComponent(slug)}/results?language=ko`)));
+  await mkdir(new URL('./', past), { recursive: true });
+  await writeFile(past, JSON.stringify({ source: 'GenRank.com', from: list[0].from, to: list[0].to, questions: list.map(({ slug, weeks, names }) => ({ slug, weeks, names })) }));
+  console.log(`${list[0].from}~${list[0].to} 4주 기록 ${list.length}개 저장`);
+}

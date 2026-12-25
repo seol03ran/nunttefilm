@@ -7,16 +7,19 @@ if (s.measured && $('[data-speed-note]')) $('[data-speed-note]').innerHTML = `�
 const cv = $('#scarf');
 if (cv) {
   const wide = matchMedia('(min-width:960px)'); const items = $$('.film'); const LIMIT = 12;
-  let cur, tag = '', mix = false, open = false;
+  const fixed = document.body.dataset.tag; // 분류 화면에는 그 분류의 영화만 들어 있습니다
+  let cur, tag = fixed ?? '', mix = false, open = false;
   const segs = () => { const rows = rowsFor(cur.dataset.min); return [...s.scarf, { rows, cm: cmFor(rows), color: s.color }]; };
   const opt = () => ({ vertical: wide.matches });
   const paint = (anim) => { const g = segs(); anim ? animate(cv, g, opt(), g.slice(0, -1).reduce((a, x) => a + x.rows, 0)) : (cancelAnimationFrame(cv._raf), drawScarf(cv, g, opt())); };
   const choose = (li, anim = true) => {
+    const y = li.getBoundingClientRect().top;
     cur?.classList.remove('on'); cur && $('.pick', cur).setAttribute('aria-pressed', 'false');
     cur = li; li.classList.add('on'); $('.pick', li).setAttribute('aria-pressed', 'true');
     const n = Math.round(cmFor(rowsFor(li.dataset.min))), t = $('.t', li).textContent;
     $('[data-title]').textContent = t; $('[data-cm-now]').textContent = n; $('#go').href = `${BASE}knit/?film=${li.dataset.id}`;
     cv.setAttribute('aria-label', `${t} 보는 동안 뜨는 목도리 약 ${n}cm`); paint(anim);
+    scrollBy(0, li.getBoundingClientRect().top - y); // 위에 펼쳐져 있던 줄이 접혀도 누른 영화는 제자리에 둡니다
   };
   const filter = () => {
     let k = 0; const more = $('#more');
@@ -28,7 +31,13 @@ if (cv) {
   for (const li of items) $('[data-cm]', li).textContent = Math.round(cmFor(rowsFor(li.dataset.min)));
   if (s.measured) { $('[data-speed]').textContent = `내 속도 · 한 단 ${secText(s.sec)}`; $('.speed b').textContent = '다시 재기'; }
   $('#films').addEventListener('click', (e) => { const li = e.target.closest('.film'); if (li) choose(li); });
-  $('.chips').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; tag = b.dataset.tag; open = false; $$('.chips button').forEach((x) => x.setAttribute('aria-pressed', x === b)); filter(); });
+  const chip = $('.chips [aria-current]'); if (fixed && chip) $('.chips').scrollLeft = chip.offsetLeft - 20;
+  $('.chips').addEventListener('click', (e) => {
+    const a = e.target.closest('a'); if (!a || fixed || e.metaKey || e.ctrlKey || e.shiftKey) return;
+    e.preventDefault(); tag = a.dataset.tag; open = false; history.replaceState(null, '', a.href); $('[data-news]').hidden = tag !== 'new';
+    for (const x of $$('.chips a')) x === a ? x.setAttribute('aria-current', 'true') : x.removeAttribute('aria-current'); filter();
+  });
+  const old = $('[data-week]'), weeks = Math.floor((Date.now() - new Date(old.dataset.week)) / 6048e5); if (weeks >= 2) old.textContent = ` · ${weeks}주 전 자료예요`;
   $('#mix').addEventListener('change', (e) => { mix = e.target.checked; filter(); }); mix = $('#mix').checked;
   $('#more').addEventListener('click', () => { const i = items.filter((x) => !x.hidden).length; open = true; filter(); $('.pick', items.filter((x) => !x.hidden)[i])?.focus({ preventScroll: true }); });
   for (const r of $$('[name=yarn]')) { r.checked = r.value === s.color; r.addEventListener('change', () => { s.color = r.value; save({ color: r.value }); paint(false); }); }

@@ -1,0 +1,12 @@
+{
+  "name": "nunttefilm",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "build": "node build.mjs",
+    "start": "node build.mjs && python3 -m http.server 8792 --directory dist",
+    "check": "node scripts/check.mjs",
+    "week": "node scripts/fetch.mjs && node scripts/match.mjs && node build.mjs && node scripts/og.mjs && node build.mjs && node scripts/check.mjs"
+  }
+}
